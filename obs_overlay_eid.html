@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>EID Overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@700;900&family=Bebas+Neue&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: transparent;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    font-family: 'Tajawal', sans-serif;
+  }
+
+  .overlay {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    width: 300px;
+    background: linear-gradient(135deg, rgba(8,12,20,0.97), rgba(13,18,30,0.97));
+    border: 1px solid rgba(245,200,66,0.35);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.9), 0 0 20px rgba(245,200,66,0.08);
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .title {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    color: #F5C842;
+    direction: rtl;
+  }
+
+  .prize-pill {
+    background: rgba(245,200,66,0.15);
+    border: 1px solid rgba(245,200,66,0.4);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #F5C842;
+    direction: ltr;
+  }
+
+  /* Full banner */
+  .full-banner {
+    display: none;
+    text-align: center;
+    background: rgba(46,204,113,0.1);
+    border: 1px solid rgba(0,255,136,0.4);
+    border-radius: 8px;
+    padding: 5px;
+    margin-bottom: 8px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #00ff88;
+    direction: rtl;
+  }
+
+  /* Counter row */
+  .counter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    direction: ltr;
+  }
+
+  .counter-label {
+    font-size: 11px;
+    color: #4A6070;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .counter-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    line-height: 1;
+    color: #fff;
+  }
+
+  .counter-val .slash { color: #1ABC9C; }
+
+  /* Progress bar */
+  .bar-bg {
+    background: rgba(255,255,255,0.05);
+    border-radius: 50px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #1ABC9C, #F5C842);
+    transition: width 0.8s ease;
+    width: 0%;
+  }
+
+  .bar-fill.full {
+    background: linear-gradient(90deg, #2ECC71, #00ff88);
+    box-shadow: 0 0 8px rgba(0,255,136,0.4);
+  }
+
+  /* Latest */
+  .latest-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
+    direction: ltr;
+    overflow: hidden;
+  }
+
+  .latest-label {
+    font-size: 10px;
+    color: #3A5060;
+    letter-spacing: 1px;
+    font-family: 'Rajdhani', sans-serif;
+    white-space: nowrap;
+  }
+
+  .latest-name {
+    font-weight: 700;
+    color: #F5C842;
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'Rajdhani', sans-serif;
+    direction: ltr;
+    animation: nameSlide 0.4s ease;
+  }
+
+  @keyframes nameSlide {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* CTA */
+  .cta {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    color: #3A5060;
+    text-align: center;
+    direction: rtl;
+    line-height: 1.4;
+  }
+
+  .cta span {
+    color: #1ABC9C;
+    font-weight: 700;
+  }
+
+  /* Status dot */
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #2ECC71;
+    flex-shrink: 0;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100%{opacity:1;}
+    50%{opacity:0.4;}
+  }
+
+  /* Winner flash */
+  .winner-flash {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(8,20,8,0.98), rgba(5,15,10,0.98));
+    border: 2px solid #00ff88;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    animation: winnerPop 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .winner-flash.show { display: flex; }
+
+  @keyframes winnerPop {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .winner-label-txt {
+    font-size: 11px;
+    color: #3A7A5A;
+    letter-spacing: 3px;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .winner-name-txt {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: #00ff88;
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px rgba(0,255,136,0.6);
+    direction: ltr;
+  }
+
+  .winner-prize-txt {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #F5C842;
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+  <div class="header">
+    <div class="title">🌙 جيف أواي العيد</div>
+    <div class="prize-pill">$10 🎁</div>
+  </div>
+
+  <div class="full-banner" id="fullBanner">🔒 ممتلئ — السحب قريباً!</div>
+
+  <div class="counter-row">
+    <div class="counter-label">Participants</div>
+    <div class="counter-val" id="counterVal">0<span class="slash">/50</span></div>
+  </div>
+
+  <div class="bar-bg">
+    <div class="bar-fill" id="barFill"></div>
+  </div>
+
+  <div class="latest-row">
+    <div class="status-dot"></div>
+    <div class="latest-label">LATEST ▸</div>
+    <div class="latest-name" id="latestName">—</div>
+  </div>
+
+  <div class="cta">
+    🎟 علّق في الشات = فرصة للفوز<br>
+    <span>twitch.tv/hadypk83</span>
+  </div>
+
+  <!-- Winner flash (يظهر لما يتسحب الفائز) -->
+  <div class="winner-flash" id="winnerFlash">
+    <div class="winner-label-txt">🏆 WINNER</div>
+    <div class="winner-name-txt" id="winnerNameTxt">—</div>
+    <div class="winner-prize-txt">🎁 $10 عيدية</div>
+  </div>
+</div>
+
+<script>
+  const MAX = 50;
+  let lastCount = 0;
+  let lastName = '—';
+
+  function updateUI(count, last, winner) {
+    const pct = Math.min((count / MAX) * 100, 100);
+
+    // Counter
+    document.getElementById('counterVal').innerHTML =
+      `${count}<span class="slash">/${MAX}</span>`;
+
+    // Bar
+    const bar = document.getElementById('barFill');
+    bar.style.width = pct + '%';
+    bar.className = 'bar-fill' + (count >= MAX ? ' full' : '');
+
+    // Full banner
+    document.getElementById('fullBanner').style.display =
+      count >= MAX ? 'block' : 'none';
+
+    // Latest name animation
+    const nameEl = document.getElementById('latestName');
+    if (last && last !== lastName) {
+      nameEl.style.animation = 'none';
+      nameEl.offsetHeight; // reflow
+      nameEl.style.animation = 'nameSlide 0.4s ease';
+      nameEl.textContent = last || '—';
+      lastName = last;
+    }
+
+    lastCount = count;
+
+    // Winner flash
+    if (winner) {
+      document.getElementById('winnerNameTxt').textContent = winner.toUpperCase();
+      document.getElementById('winnerFlash').classList.add('show');
+      setTimeout(() => {
+        document.getElementById('winnerFlash').classList.remove('show');
+      }, 8000);
+    }
+  }
+
+  // ======= الطريقة الأولى: BroadcastChannel (لو الملفين مفتوحين من نفس الـ origin) =======
+  try {
+    const bc = new BroadcastChannel('eid_giveaway_channel');
+    bc.onmessage = (e) => {
+      if (e.data && e.data.type === 'update') {
+        updateUI(e.data.count, e.data.last, e.data.winner);
+      }
+    };
+  } catch(e) {}
+
+  // ======= الطريقة التانية: localStorage polling كل ثانية =======
+  function pollLocalStorage() {
+    try {
+      const countRaw = localStorage.getItem('gw_eid_count');
+      const last = localStorage.getItem('gw_eid_last');
+      const winner = localStorage.getItem('gw_eid_winner');
+      const count = countRaw ? parseInt(countRaw) : 0;
+
+      if (count !== lastCount || (last && last !== lastName)) {
+        updateUI(count, last, winner);
+        if (winner) localStorage.removeItem('gw_eid_winner');
+      }
+    } catch(e) {}
+  }
+
+  setInterval(pollLocalStorage, 1000);
+
+  // ======= الطريقة التالتة: قراءة من الملف الأصلي مباشرة بـ iframe =======
+  // لو الاتنين على نفس الجهاز ونفس المتصفح، الـ localStorage هيشتغل
+  // لو OBS معزول، الـ BroadcastChannel مش هيشتغل
+  // الحل النهائي: نخلي الجيف أواي يبعت data لـ URL params
+
+  // Initial load
+  pollLocalStorage();
+</script>
+</body>
+</html>
